@@ -78,6 +78,29 @@ python stereo_evaluate.py --dataset kitti2015 --root /path/to/KITTI_2015 \
 
 ## Inference
 
+For two USB cameras, first calibrate the camera pair at the same resolution used
+for inference:
+
+```bash
+python list_cameras.py
+python capture_pairs.py --left 2 --right 1 --width 640 --height 480
+python calibrate.py --dir data/calib --square 25 --out calib.npz
+```
+
+Then run live inference. Click a point in the left-camera image to measure its
+distance, press `SPACE` to save the current pair and disparity, and press `q`
+or `ESC` to quit:
+
+```bash
+python stereo_infer_usb.py \
+  --checkpoint weights/general_sceneflow.pth \
+  --left 2 --right 1 --width 640 --height 480 \
+  --calibration calib.npz --device cuda --output outputs/usb
+```
+
+For meaningful stereo disparity, use the calibration file; without it the
+script still runs but feeds unrectified frames to the model. Saved frames are
+written only when `SPACE` is pressed.
 ```bash
 python stereo_infer.py \
   --checkpoint weights/general_million_scaling.pth \
@@ -90,10 +113,6 @@ The output directory contains:
 - `disparity.npy`: float32 `[H, W]` disparity in original-image pixels.
 - `disparity.pfm`: the same disparity, stored as a single-channel floating-point PFM.
 - `disparity.png`: per-image min/max normalized grayscale preview, not metric disparity.
-
-
-
-
 
 
 
