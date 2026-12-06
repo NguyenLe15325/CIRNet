@@ -219,7 +219,6 @@ __marimo__/
 
 # Local release preparation and unpublished manuscript
 .local/
-weights/
 outputs/
 *.pth
 *.pfm
